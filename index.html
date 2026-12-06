@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ניהול מבצע קרן השתלמות והגרלה</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #f4f6f9;
+    color: #1f2a37;
+    min-height: 100vh;
+  }
+  header {
+    background: linear-gradient(135deg, #14532d, #166534);
+    color: #fff;
+    padding: 22px 20px 70px;
+    text-align: center;
+  }
+  header h1 { font-size: 22px; font-weight: 600; }
+  header p { font-size: 13px; opacity: .85; margin-top: 4px; }
+  .container { max-width: 960px; margin: 0 auto; padding: 0 16px 60px; }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: -52px;
+  }
+  .stat {
+    background: #fff;
+    border-radius: 14px;
+    padding: 16px 10px;
+    text-align: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,.08);
+  }
+  .stat .num { font-size: 26px; font-weight: 700; color: #166534; }
+  .stat .lbl { font-size: 13px; color: #5b6470; margin-top: 4px; }
+
+  nav.tabs {
+    display: flex;
+    gap: 8px;
+    margin: 22px 0 16px;
+  }
+  nav.tabs button {
+    flex: 1;
+    padding: 12px 6px;
+    border: none;
+    border-radius: 10px;
+    background: #e5e9ef;
+    color: #1f2a37;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  nav.tabs button.active { background: #166534; color: #fff; }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.06);
+    margin-bottom: 16px;
+  }
+  .card h2 { font-size: 17px; margin-bottom: 12px; }
+
+  .form-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .form-row input {
+    flex: 1;
+    min-width: 130px;
+    padding: 10px 12px;
+    border: 1px solid #d4dae2;
+    border-radius: 9px;
+    font-size: 15px;
+    font-family: inherit;
+  }
+  .form-row input:focus { outline: 2px solid #16653444; border-color: #166534; }
+
+  button.btn {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 9px;
+    background: #166534;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  button.btn:hover { background: #14532d; }
+  button.btn.secondary { background: #475569; }
+  button.btn.secondary:hover { background: #334155; }
+
+  .search-box { margin-bottom: 12px; }
+  .search-box input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #d4dae2;
+    border-radius: 9px;
+    font-size: 15px;
+    font-family: inherit;
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 10px 8px; text-align: right; font-size: 14px; }
+  thead th { color: #5b6470; font-size: 13px; border-bottom: 2px solid #e5e9ef; }
+  tbody tr { border-bottom: 1px solid #eef1f5; }
+  tbody tr:hover { background: #f8fafc; }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .badge.waiting { background: #fef3c7; color: #92400e; }
+  .badge.checked { background: #dcfce7; color: #166534; }
+
+  .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .row-actions button {
+    padding: 5px 10px;
+    border: none;
+    border-radius: 7px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+    background: #e5e9ef;
+    color: #1f2a37;
+  }
+  .row-actions button:hover { background: #d4dae2; }
+  .row-actions button.green { background: #dcfce7; color: #166534; }
+  .row-actions button.green:hover { background: #bbf7d0; }
+  .row-actions button.red { background: #fee2e2; color: #b91c1c; }
+  .row-actions button.red:hover { background: #fecaca; }
+
+  .empty { text-align: center; color: #8a94a1; padding: 24px 0; font-size: 14px; }
+
+  .raffle-footer {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .raffle-footer .count { font-size: 16px; font-weight: 600; }
+  .winner-box {
+    margin-top: 14px;
+    padding: 18px;
+    border-radius: 12px;
+    background: #fefce8;
+    border: 2px dashed #eab308;
+    text-align: center;
+    display: none;
+  }
+  .winner-box.show { display: block; }
+  .winner-box .label { font-size: 14px; color: #854d0e; }
+  .winner-box .name { font-size: 26px; font-weight: 700; color: #713f12; margin-top: 6px; }
+
+  .remaining-pos { color: #166534; font-weight: 700; }
+  .remaining-zero { color: #8a94a1; font-weight: 600; }
+
+  input[type="checkbox"].big { width: 20px; height: 20px; cursor: pointer; accent-color: #166534; }
+
+  @media (max-width: 640px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    nav.tabs { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>ניהול מבצע קרן השתלמות והגרלה</h1>
+  <p>בדיקת תיקי קרן השתלמות והגרלה על קורס שוק ההון</p>
+</header>
+
+<div class="container">
+
+  <!-- מסך ראשי: ארבעה נתונים -->
+  <div class="stats">
+    <div class="stat"><div class="num" id="statClients">0</div><div class="lbl">לקוחות שפנו</div></div>
+    <div class="stat"><div class="num" id="statChecked">0</div><div class="lbl">לקוחות שנבדקו</div></div>
+    <div class="stat"><div class="num" id="statRaffle">0</div><div class="lbl">משתתפים בהגרלה</div></div>
+    <div class="stat"><div class="num" id="statMoney">₪0</div><div class="lbl">נשאר להפקיד עד התקרה</div></div>
+  </div>
+
+  <nav class="tabs">
+    <button id="tabClients" class="active" onclick="showScreen('clients')">לקוחות שפנו</button>
+    <button id="tabRaffle" onclick="showScreen('raffle')">משתתפים בהגרלה</button>
+    <button id="tabDeposits" onclick="showScreen('deposits')">מעקב תקרת קרן השתלמות</button>
+  </nav>
+
+  <!-- מסך 1: לקוחות שפנו -->
+  <div class="screen active" id="screen-clients">
+    <div class="card">
+      <h2>הוספת לקוח חדש</h2>
+      <div class="form-row">
+        <input type="text" id="clientName" placeholder="שם מלא">
+        <input type="text" id="clientIdNum" placeholder="תעודת זהות" inputmode="numeric">
+        <button class="btn" id="clientAddBtn" onclick="saveClient()">הוסף לקוח</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="search-box">
+        <input type="text" id="clientSearch" placeholder="חיפוש לפי שם או תעודת זהות..." oninput="renderClients()">
+      </div>
+      <table>
+        <thead>
+          <tr><th>שם מלא</th><th>תעודת זהות</th><th>סטטוס</th><th>פעולות</th></tr>
+        </thead>
+        <tbody id="clientsBody"></tbody>
+      </table>
+      <div class="empty" id="clientsEmpty" style="display:none">אין לקוחות להצגה</div>
+    </div>
+  </div>
+
+  <!-- מסך 2: משתתפים בהגרלה -->
+  <div class="screen" id="screen-raffle">
+    <div class="card">
+      <h2>הוספת משתתף</h2>
+      <div class="form-row">
+        <input type="text" id="raffleName" placeholder="שם מלא">
+        <input type="text" id="raffleIdNum" placeholder="תעודת זהות" inputmode="numeric">
+        <button class="btn" id="raffleAddBtn" onclick="saveRaffle()">הוסף משתתף</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="search-box">
+        <input type="text" id="raffleSearch" placeholder="חיפוש לפי שם או תעודת זהות..." oninput="renderRaffle()">
+      </div>
+      <table>
+        <thead>
+          <tr><th>שם מלא</th><th>תעודת זהות</th><th>משתתף בהגרלה</th><th>פעולות</th></tr>
+        </thead>
+        <tbody id="raffleBody"></tbody>
+      </table>
+      <div class="empty" id="raffleEmpty" style="display:none">אין משתתפים להצגה</div>
+    </div>
+    <div class="card">
+      <div class="raffle-footer">
+        <div class="count">מספר המשתתפים: <span id="raffleCount">0</span></div>
+        <button class="btn" onclick="drawWinner()">בצע הגרלה אקראית</button>
+      </div>
+      <div class="winner-box" id="winnerBox">
+        <div class="label">הזוכה בהגרלה הוא</div>
+        <div class="name" id="winnerName"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- מסך 3: מעקב תקרת קרן השתלמות -->
+  <div class="screen" id="screen-deposits">
+    <div class="card">
+      <h2>הוספת לקוח למעקב הפקדות</h2>
+      <div class="form-row">
+        <input type="text" id="depName" placeholder="שם מלא">
+        <input type="text" id="depIdNum" placeholder="תעודת זהות" inputmode="numeric">
+        <input type="number" id="depDeposited" placeholder="סכום שהופקד השנה (₪)" min="0">
+        <input type="number" id="depCeiling" placeholder="תקרת הפקדה שנתית (₪)" min="0">
+        <button class="btn" id="depAddBtn" onclick="saveDeposit()">הוסף</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="search-box">
+        <input type="text" id="depSearch" placeholder="חיפוש לפי שם או תעודת זהות..." oninput="renderDeposits()">
+      </div>
+      <table>
+        <thead>
+          <tr><th>שם מלא</th><th>תעודת זהות</th><th>הופקד השנה</th><th>תקרה שנתית</th><th>נשאר להפקיד</th><th>פעולות</th></tr>
+        </thead>
+        <tbody id="depBody"></tbody>
+      </table>
+      <div class="empty" id="depEmpty" style="display:none">אין לקוחות במעקב להצגה</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ---------- נתונים ----------
+var clients = load('kh_clients');
+var raffle  = load('kh_raffle');
+var deposits = load('kh_deposits');
+var editingClient = null, editingRaffle = null, editingDeposit = null;
+
+function load(key) {
+  try { return JSON.parse(localStorage.getItem(key)) || []; }
+  catch (e) { return []; }
+}
+function save() {
+  localStorage.setItem('kh_clients', JSON.stringify(clients));
+  localStorage.setItem('kh_raffle', JSON.stringify(raffle));
+  localStorage.setItem('kh_deposits', JSON.stringify(deposits));
+}
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function fmt(n) { return '₪' + Number(n || 0).toLocaleString('he-IL'); }
+
+// ---------- ניווט ----------
+function showScreen(name) {
+  var screens = { clients: 'tabClients', raffle: 'tabRaffle', deposits: 'tabDeposits' };
+  for (var key in screens) {
+    document.getElementById('screen-' + key).classList.toggle('active', key === name);
+    document.getElementById(screens[key]).classList.toggle('active', key === name);
+  }
+}
+
+// ---------- מסך ראשי ----------
+function renderStats() {
+  document.getElementById('statClients').textContent = clients.length;
+  document.getElementById('statChecked').textContent = clients.filter(function (c) { return c.status === 'checked'; }).length;
+  document.getElementById('statRaffle').textContent = raffle.filter(function (r) { return r.participating; }).length;
+  var total = deposits.reduce(function (sum, d) {
+    return sum + Math.max(0, Number(d.ceiling || 0) - Number(d.deposited || 0));
+  }, 0);
+  document.getElementById('statMoney').textContent = fmt(total);
+}
+
+// ---------- מסך 1: לקוחות שפנו ----------
+function saveClient() {
+  var name = document.getElementById('clientName').value.trim();
+  var idNum = document.getElementById('clientIdNum').value.trim();
+  if (!name || !idNum) { alert('יש למלא שם מלא ותעודת זהות'); return; }
+  if (editingClient) {
+    var c = clients.find(function (x) { return x.id === editingClient; });
+    if (c) { c.name = name; c.idNum = idNum; }
+    editingClient = null;
+    document.getElementById('clientAddBtn').textContent = 'הוסף לקוח';
+  } else {
+    clients.push({ id: uid(), name: name, idNum: idNum, status: 'waiting' });
+  }
+  document.getElementById('clientName').value = '';
+  document.getElementById('clientIdNum').value = '';
+  save(); renderAll();
+}
+function editClient(id) {
+  var c = clients.find(function (x) { return x.id === id; });
+  if (!c) return;
+  document.getElementById('clientName').value = c.name;
+  document.getElementById('clientIdNum').value = c.idNum;
+  document.getElementById('clientAddBtn').textContent = 'שמור שינויים';
+  editingClient = id;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function deleteClient(id) {
+  if (!confirm('למחוק את הלקוח?')) return;
+  clients = clients.filter(function (x) { return x.id !== id; });
+  save(); renderAll();
+}
+function toggleStatus(id) {
+  var c = clients.find(function (x) { return x.id === id; });
+  if (!c) return;
+  c.status = c.status === 'checked' ? 'waiting' : 'checked';
+  save(); renderAll();
+}
+function moveToRaffle(id) {
+  var c = clients.find(function (x) { return x.id === id; });
+  if (!c) return;
+  if (raffle.some(function (r) { return r.idNum === c.idNum; })) {
+    alert('הלקוח כבר נמצא ברשימת ההגרלה'); return;
+  }
+  raffle.push({ id: uid(), name: c.name, idNum: c.idNum, participating: true });
+  save(); renderAll();
+  alert(c.name + ' הועבר לרשימת ההגרלה');
+}
+function renderClients() {
+  var q = document.getElementById('clientSearch').value.trim();
+  var rows = clients.filter(function (c) {
+    return !q || c.name.indexOf(q) !== -1 || c.idNum.indexOf(q) !== -1;
+  });
+  var body = document.getElementById('clientsBody');
+  body.innerHTML = rows.map(function (c) {
+    var badge = c.status === 'checked'
+      ? '<span class="badge checked">נבדק</span>'
+      : '<span class="badge waiting">ממתין לבדיקה</span>';
+    var toggleLabel = c.status === 'checked' ? 'סמן כממתין' : 'סמן כנבדק';
+    var moveBtn = c.status === 'checked'
+      ? '<button class="green" onclick="moveToRaffle(\'' + c.id + '\')">העבר להגרלה</button>' : '';
+    return '<tr><td>' + esc(c.name) + '</td><td>' + esc(c.idNum) + '</td><td>' + badge + '</td>' +
+      '<td><div class="row-actions">' +
+      '<button onclick="toggleStatus(\'' + c.id + '\')">' + toggleLabel + '</button>' +
+      moveBtn +
+      '<button onclick="editClient(\'' + c.id + '\')">ערוך</button>' +
+      '<button class="red" onclick="deleteClient(\'' + c.id + '\')">מחק</button>' +
+      '</div></td></tr>';
+  }).join('');
+  document.getElementById('clientsEmpty').style.display = rows.length ? 'none' : 'block';
+}
+
+// ---------- מסך 2: משתתפים בהגרלה ----------
+function saveRaffle() {
+  var name = document.getElementById('raffleName').value.trim();
+  var idNum = document.getElementById('raffleIdNum').value.trim();
+  if (!name || !idNum) { alert('יש למלא שם מלא ותעודת זהות'); return; }
+  if (editingRaffle) {
+    var r = raffle.find(function (x) { return x.id === editingRaffle; });
+    if (r) { r.name = name; r.idNum = idNum; }
+    editingRaffle = null;
+    document.getElementById('raffleAddBtn').textContent = 'הוסף משתתף';
+  } else {
+    raffle.push({ id: uid(), name: name, idNum: idNum, participating: true });
+  }
+  document.getElementById('raffleName').value = '';
+  document.getElementById('raffleIdNum').value = '';
+  save(); renderAll();
+}
+function editRaffle(id) {
+  var r = raffle.find(function (x) { return x.id === id; });
+  if (!r) return;
+  document.getElementById('raffleName').value = r.name;
+  document.getElementById('raffleIdNum').value = r.idNum;
+  document.getElementById('raffleAddBtn').textContent = 'שמור שינויים';
+  editingRaffle = id;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function deleteRaffle(id) {
+  if (!confirm('למחוק את המשתתף?')) return;
+  raffle = raffle.filter(function (x) { return x.id !== id; });
+  save(); renderAll();
+}
+function toggleParticipating(id) {
+  var r = raffle.find(function (x) { return x.id === id; });
+  if (!r) return;
+  r.participating = !r.participating;
+  save(); renderAll();
+}
+function drawWinner() {
+  var pool = raffle.filter(function (r) { return r.participating; });
+  if (!pool.length) { alert('אין משתתפים מסומנים להגרלה'); return; }
+  var winner = pool[Math.floor(Math.random() * pool.length)];
+  document.getElementById('winnerName').textContent = winner.name + ' (' + winner.idNum + ')';
+  document.getElementById('winnerBox').classList.add('show');
+}
+function renderRaffle() {
+  var q = document.getElementById('raffleSearch').value.trim();
+  var rows = raffle.filter(function (r) {
+    return !q || r.name.indexOf(q) !== -1 || r.idNum.indexOf(q) !== -1;
+  });
+  var body = document.getElementById('raffleBody');
+  body.innerHTML = rows.map(function (r) {
+    var chk = r.participating ? ' checked' : '';
+    return '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.idNum) + '</td>' +
+      '<td><input type="checkbox" class="big"' + chk + ' onchange="toggleParticipating(\'' + r.id + '\')"></td>' +
+      '<td><div class="row-actions">' +
+      '<button onclick="editRaffle(\'' + r.id + '\')">ערוך</button>' +
+      '<button class="red" onclick="deleteRaffle(\'' + r.id + '\')">מחק</button>' +
+      '</div></td></tr>';
+  }).join('');
+  document.getElementById('raffleEmpty').style.display = rows.length ? 'none' : 'block';
+  document.getElementById('raffleCount').textContent = raffle.filter(function (r) { return r.participating; }).length;
+}
+
+// ---------- מסך 3: מעקב תקרת קרן השתלמות ----------
+function saveDeposit() {
+  var name = document.getElementById('depName').value.trim();
+  var idNum = document.getElementById('depIdNum').value.trim();
+  var deposited = Number(document.getElementById('depDeposited').value) || 0;
+  var ceiling = Number(document.getElementById('depCeiling').value) || 0;
+  if (!name || !idNum) { alert('יש למלא שם מלא ותעודת זהות'); return; }
+  if (editingDeposit) {
+    var d = deposits.find(function (x) { return x.id === editingDeposit; });
+    if (d) { d.name = name; d.idNum = idNum; d.deposited = deposited; d.ceiling = ceiling; }
+    editingDeposit = null;
+    document.getElementById('depAddBtn').textContent = 'הוסף';
+  } else {
+    deposits.push({ id: uid(), name: name, idNum: idNum, deposited: deposited, ceiling: ceiling });
+  }
+  document.getElementById('depName').value = '';
+  document.getElementById('depIdNum').value = '';
+  document.getElementById('depDeposited').value = '';
+  document.getElementById('depCeiling').value = '';
+  save(); renderAll();
+}
+function editDeposit(id) {
+  var d = deposits.find(function (x) { return x.id === id; });
+  if (!d) return;
+  document.getElementById('depName').value = d.name;
+  document.getElementById('depIdNum').value = d.idNum;
+  document.getElementById('depDeposited').value = d.deposited;
+  document.getElementById('depCeiling').value = d.ceiling;
+  document.getElementById('depAddBtn').textContent = 'שמור שינויים';
+  editingDeposit = id;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function deleteDeposit(id) {
+  if (!confirm('למחוק את הרשומה?')) return;
+  deposits = deposits.filter(function (x) { return x.id !== id; });
+  save(); renderAll();
+}
+function renderDeposits() {
+  var q = document.getElementById('depSearch').value.trim();
+  var rows = deposits.filter(function (d) {
+    return !q || d.name.indexOf(q) !== -1 || d.idNum.indexOf(q) !== -1;
+  });
+  var body = document.getElementById('depBody');
+  body.innerHTML = rows.map(function (d) {
+    var rem = Math.max(0, Number(d.ceiling || 0) - Number(d.deposited || 0));
+    var cls = rem > 0 ? 'remaining-pos' : 'remaining-zero';
+    return '<tr><td>' + esc(d.name) + '</td><td>' + esc(d.idNum) + '</td>' +
+      '<td>' + fmt(d.deposited) + '</td><td>' + fmt(d.ceiling) + '</td>' +
+      '<td class="' + cls + '">' + fmt(rem) + '</td>' +
+      '<td><div class="row-actions">' +
+      '<button onclick="editDeposit(\'' + d.id + '\')">ערוך</button>' +
+      '<button class="red" onclick="deleteDeposit(\'' + d.id + '\')">מחק</button>' +
+      '</div></td></tr>';
+  }).join('');
+  document.getElementById('depEmpty').style.display = rows.length ? 'none' : 'block';
+}
+
+// ---------- רינדור כללי ----------
+function renderAll() {
+  renderStats();
+  renderClients();
+  renderRaffle();
+  renderDeposits();
+}
+renderAll();
+</script>
+</body>
+</html>
